@@ -34,3 +34,20 @@ class TeacherMatchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from homeworkbot.parser import is_homework  # noqa: E402
+
+
+class HomeworkKeywordTests(unittest.TestCase):
+    def test_empty_keyword_does_not_accept_every_message(self):
+        text = "今天下午班委开会，请同学准时到教室。"
+        self.assertFalse(is_homework(text, ["", "  ", None] if False else ["", "  "]))
+        self.assertFalse(is_homework(text, []))
+        self.assertFalse(accept(msg(text=text, card="王老师", nickname="王老师", sender="王老师"),
+                                {"qq_group_ids": ["1001"], "teachers": ["王老师"],
+                                 "homework_keywords": ["", "  "], "require_keyword": True}))
+
+    def test_real_keyword_still_detects_homework(self):
+        self.assertTrue(is_homework("今天数学作业：练习册P3", ["作业"]))
+        self.assertFalse(is_homework("好", ["作业"]))

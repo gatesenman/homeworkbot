@@ -176,7 +176,8 @@ def is_teacher(msg, teachers):
 
 def is_homework(text, keywords):
     t = text or ""
-    return len(t.strip()) >= 4 and any(k in t for k in keywords)
+    keys = [str(k) for k in (keywords or []) if str(k).strip()]
+    return len(t.strip()) >= 4 and any(k in t for k in keys)
 
 def accept(msg, cfg):
     if msg is None: return False

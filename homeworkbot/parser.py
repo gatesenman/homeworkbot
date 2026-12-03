@@ -137,13 +137,41 @@ def normalize_name(n):
     n = re.sub(r"^【[^】]*】", "", n or "")
     return re.sub(r"[\(（]\d+[\)）]", "", n).strip()
 
+_TEACHER_SUFFIXES = ("老师", "班主任", "先生", "女士", "主任")
+
+def _teacher_stem(name):
+    s = normalize_name(name)
+    for suf in _TEACHER_SUFFIXES:
+        if s.endswith(suf) and len(s) > len(suf):
+            return s[:-len(suf)]
+    return s
+
+def name_matches_teacher(name, teacher):
+    """Match a card/nickname to a configured teacher without short-substring false positives.
+
+    '王老师' may match '三年二班王老师', but a lone '王' must not match '王小明'.
+    """
+    n = normalize_name(name)
+    t = normalize_name(teacher)
+    if not n or not t:
+        return False
+    if n == t:
+        return True
+    ns, ts = _teacher_stem(n), _teacher_stem(t)
+    if ns and ns == ts:
+        return True
+    # A full configured name may appear after a class prefix.
+    if len(t) >= 2 and (n.endswith(t) or (ts and n.endswith(ts) and len(ts) >= 2)):
+        return True
+    return False
+
 def is_teacher(msg, teachers):
-    names = [normalize_name(msg.card), normalize_name(msg.nickname), normalize_name(msg.sender)]
+    names = [msg.card, msg.nickname, msg.sender]
     for t in teachers:
         t = str(t).strip()
         if not t: continue
         if t.isdigit() and t == msg.user_id: return True
-        if not t.isdigit() and any(n and (t == n or t in n) for n in names): return True
+        if not t.isdigit() and any(name_matches_teacher(n, t) for n in names): return True
     return False
 
 def is_homework(text, keywords):

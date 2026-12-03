@@ -41,7 +41,7 @@ class Message:
     def key(self):
         if self.message_id:
             return f"mid:{self.group}:{self.message_id}"
-        return hashlib.sha1(f"{self.sender}|{norm_text(self.text)}".encode("utf-8")).hexdigest()
+        return hashlib.sha1(f"{self.group}|{self.sender}|{norm_text(self.text)}".encode("utf-8")).hexdigest()
 
 def norm_text(t):
     return re.sub(r"[\s，,。.：:；;！!？?、\"\'“”‘’()（）\[\]【】]+", "", t or "")
@@ -137,18 +137,47 @@ def normalize_name(n):
     n = re.sub(r"^【[^】]*】", "", n or "")
     return re.sub(r"[\(（]\d+[\)）]", "", n).strip()
 
+_TEACHER_SUFFIXES = ("老师", "班主任", "先生", "女士", "主任")
+
+def _teacher_stem(name):
+    s = normalize_name(name)
+    for suf in _TEACHER_SUFFIXES:
+        if s.endswith(suf) and len(s) > len(suf):
+            return s[:-len(suf)]
+    return s
+
+def name_matches_teacher(name, teacher):
+    """Match a card/nickname to a configured teacher without short-substring false positives.
+
+    '王老师' may match '三年二班王老师', but a lone '王' must not match '王小明'.
+    """
+    n = normalize_name(name)
+    t = normalize_name(teacher)
+    if not n or not t:
+        return False
+    if n == t:
+        return True
+    ns, ts = _teacher_stem(n), _teacher_stem(t)
+    if ns and ns == ts:
+        return True
+    # A full configured name may appear after a class prefix.
+    if len(t) >= 2 and (n.endswith(t) or (ts and n.endswith(ts) and len(ts) >= 2)):
+        return True
+    return False
+
 def is_teacher(msg, teachers):
-    names = [normalize_name(msg.card), normalize_name(msg.nickname), normalize_name(msg.sender)]
+    names = [msg.card, msg.nickname, msg.sender]
     for t in teachers:
         t = str(t).strip()
         if not t: continue
         if t.isdigit() and t == msg.user_id: return True
-        if not t.isdigit() and any(n and (t == n or t in n) for n in names): return True
+        if not t.isdigit() and any(name_matches_teacher(n, t) for n in names): return True
     return False
 
 def is_homework(text, keywords):
     t = text or ""
-    return len(t.strip()) >= 4 and any(k in t for k in keywords)
+    keys = [str(k) for k in (keywords or []) if str(k).strip()]
+    return len(t.strip()) >= 4 and any(k in t for k in keys)
 
 def accept(msg, cfg):
     if msg is None: return False
@@ -179,19 +208,50 @@ class SeenStore:
 
     def __contains__(self, key): return key in self._set
 
+    @staticmethod
+    def _text_entry(item):
+        if isinstance(item, dict):
+            return str(item.get("group") or ""), str(item.get("text") or "")
+        return "", str(item or "")
+
     def is_dup(self, msg):
         if msg.key in self._set: return True
         if len(norm_text(msg.text)) < 8: return False
-        return any(similarity(msg.text, t) >= self.threshold for t in self.texts[-self.recent:])
+        for item in self.texts[-self.recent:]:
+            group, text = self._text_entry(item)
+            if group and group != msg.group:
+                continue
+            if similarity(msg.text, text) >= self.threshold:
+                return True
+        return False
 
     def add_msg(self, msg):
-        self.add(msg.key, msg.text if len(norm_text(msg.text)) >= 8 else None)
+        self.add(msg.key, msg.text if len(norm_text(msg.text)) >= 8 else None, group=msg.group)
 
-    def add(self, key, text=None):
+    def add(self, key, text=None, group=""):
         if key not in self._set: self.keys.append(key)
-        if text: self.texts.append(norm_text(text)[:500])
+        if text:
+            self.texts.append({"group": group or "", "text": norm_text(text)[:500]})
         self.keys, self.texts = self.keys[-self.limit:], self.texts[-self.recent:]
         self._set = set(self.keys)
         if self.path:
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump({"keys": self.keys, "texts": self.texts}, f, ensure_ascii=False)
+            payload = json.dumps({"keys": self.keys, "texts": self.texts}, ensure_ascii=False)
+            folder = os.path.dirname(self.path)
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+            tmp = self.path + ".tmp"
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    fd = None
+                    f.write(payload)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, self.path)
+            finally:
+                if fd is not None:
+                    try: os.close(fd)
+                    except OSError: pass
+                if os.path.exists(tmp):
+                    try: os.remove(tmp)
+                    except OSError: pass

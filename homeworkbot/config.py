@@ -128,7 +128,8 @@ def parse_webhooks(lines):
     for i, ln in enumerate(split_lines(lines), 1):
         name, _, url = ln.rpartition("|") if "|" in ln else ("", "", ln)
         url = url.strip()
-        if url.startswith("http"):
+        ok, _reason = validate_webhook_url(url)
+        if ok:
             out.append(((name or f"机器人{i}").strip(), url))
     return out
 

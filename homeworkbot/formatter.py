@@ -12,11 +12,18 @@ def build_messages(text, sender, today, prompt=None):
     ]
 
 def extract_json(s):
-    s = re.sub(r"^```(?:json)?\s*|\s*```$", "", (s or "").strip())
-    m = re.search(r"\{.*\}", s, re.S)
-    if not m:
+    s = re.sub(r"^```(?:json)?\s*", "", (s or "").strip())
+    s = re.sub(r"\s*```$", "", s)
+    start = s.find("{")
+    if start < 0:
         raise ValueError("LLM 返回中没有 JSON")
-    return json.loads(m.group(0))
+    try:
+        obj, _end = json.JSONDecoder().raw_decode(s, start)
+    except json.JSONDecodeError as exc:
+        raise ValueError("LLM 返回中没有 JSON") from exc
+    if not isinstance(obj, dict):
+        raise ValueError("LLM 返回的 JSON 不是对象")
+    return obj
 
 def _as_list(v):
     if v is None: return []

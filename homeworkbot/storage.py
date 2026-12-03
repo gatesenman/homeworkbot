@@ -21,11 +21,19 @@ def save_attachments(items, folder, date):
         if not src or not os.path.exists(src):
             out.append(""); continue
         ext = os.path.splitext(name or src)[1] or os.path.splitext(src)[1] or ".bin"
-        safe = "".join(c if c.isalnum() or c in "._-()[] " else "_" for c in (name or f"att{i}"))[:60]
-        if not safe.endswith(ext): safe += ext
+        if ext.lower() not in (".bin",) and ".." in ext:
+            ext = ".bin"
+        raw = "".join(c if c.isalnum() or c in "._-()[] " else "_" for c in (name or f"att{i}"))[:60].strip(" .")
+        if not raw or raw in {".", ".."} or raw.startswith(".."):
+            raw = f"att{i}"
+        safe = raw if raw.lower().endswith(ext.lower()) else raw + ext
         dest_name = f"{dt.datetime.now():%H%M%S}_{i}_{safe}"
-        shutil.copy2(src, os.path.join(d, dest_name))
-        out.append(f"attachments/{date}/{dest_name}")
+        dest = os.path.abspath(os.path.join(d, dest_name))
+        root = os.path.abspath(d)
+        if os.path.commonpath([root, dest]) != root:
+            out.append(""); continue
+        shutil.copy2(src, dest)
+        out.append(f"attachments/{date}/{os.path.basename(dest)}")
     return out
 
 def save_result(r, folder, fmt="md", original="", images=()):

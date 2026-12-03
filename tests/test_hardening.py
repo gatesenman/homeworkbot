@@ -91,3 +91,36 @@ class SeenStoreTests(unittest.TestCase):
         self.assertFalse(os.path.exists(leftover))
         data = json.loads(Path(self.path).read_text(encoding="utf-8"))
         self.assertEqual(len(data["keys"]), 2)
+
+
+from homeworkbot.storage import save_attachments  # noqa: E402
+
+
+class AttachmentPathTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = self._tmp.name
+        self.src = os.path.join(self.root, "photo.png")
+        Path(self.src).write_bytes(b"PNGDATA")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_dotdot_name_cannot_escape_the_attachments_folder(self):
+        folder = os.path.join(self.root, "out")
+        rel = save_attachments([{"path": self.src, "name": ".."}], folder, "2026-12-03")
+        self.assertEqual(len(rel), 1)
+        self.assertTrue(rel[0].startswith("attachments/2026-12-03/"))
+        self.assertNotIn("..", rel[0].split("/")[-1])
+        dest = os.path.join(folder, rel[0])
+        self.assertTrue(os.path.isfile(dest))
+        self.assertTrue(os.path.abspath(dest).startswith(os.path.abspath(os.path.join(folder, "attachments", "2026-12-03")) + os.sep))
+        self.assertEqual(Path(dest).read_bytes(), b"PNGDATA")
+        # The output folder itself is not overwritten.
+        self.assertTrue(os.path.isdir(folder))
+
+    def test_normal_names_are_still_saved(self):
+        folder = os.path.join(self.root, "out")
+        rel = save_attachments([{"path": self.src, "name": "课堂练习.png"}], folder, "2026-12-03")
+        self.assertTrue(rel[0].endswith("课堂练习.png") or "课堂练习" in rel[0])
+        self.assertTrue(os.path.isfile(os.path.join(folder, rel[0])))

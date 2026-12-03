@@ -124,3 +124,43 @@ class AttachmentPathTests(unittest.TestCase):
         rel = save_attachments([{"path": self.src, "name": "课堂练习.png"}], folder, "2026-12-03")
         self.assertTrue(rel[0].endswith("课堂练习.png") or "课堂练习" in rel[0])
         self.assertTrue(os.path.isfile(os.path.join(folder, rel[0])))
+
+
+from homeworkbot.config import parse_webhooks, validate_webhook_url  # noqa: E402
+from homeworkbot.formatter import extract_json, format_homework  # noqa: E402
+
+
+class WebhookAndLlmJsonTests(unittest.TestCase):
+    def test_parse_webhooks_rejects_non_wecom_http_urls(self):
+        hooks = parse_webhooks([
+            "家庭群|https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=abc",
+            "https://evil.example/cgi-bin/webhook/send?key=abc",
+            "http://127.0.0.1/steal",
+            "垃圾行",
+        ])
+        self.assertEqual(len(hooks), 1)
+        self.assertEqual(hooks[0][0], "家庭群")
+        self.assertTrue(hooks[0][1].startswith("https://qyapi.weixin.qq.com/"))
+        ok, reason = validate_webhook_url("https://evil.example/cgi-bin/webhook/send?key=abc")
+        self.assertFalse(ok)
+        self.assertIn("qyapi.weixin.qq.com", reason)
+
+    def test_extract_json_uses_the_first_complete_object(self):
+        self.assertEqual(extract_json('前言 {"a": 1} 后记 {"b": 2}'), {"a": 1})
+        self.assertEqual(extract_json('```json\n{"a": 1}\n```'), {"a": 1})
+        with self.assertRaises(ValueError):
+            extract_json("没有对象")
+
+    def test_llm_fallback_still_works_when_json_is_missing(self):
+        class Boom:
+            def post(self, *a, **k):
+                class R:
+                    def raise_for_status(self): pass
+                    def json(self): return {"choices": [{"message": {"content": "好的，已整理，但没有 JSON"}}]}
+                return R()
+        r = format_homework("语文作业：背诵古诗", "王老师",
+                            {"api_key": "k", "api_base_url": "https://example.com/v1",
+                             "model": "x", "max_retries": 1},
+                            today="2026-12-03", log=lambda *a, **k: None, session=Boom(), sleep=lambda s: None)
+        self.assertEqual(r["subject"], "语文")
+        self.assertTrue(any("背诵" in i for i in r["items"]))

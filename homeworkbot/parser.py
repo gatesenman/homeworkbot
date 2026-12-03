@@ -41,7 +41,7 @@ class Message:
     def key(self):
         if self.message_id:
             return f"mid:{self.group}:{self.message_id}"
-        return hashlib.sha1(f"{self.sender}|{norm_text(self.text)}".encode("utf-8")).hexdigest()
+        return hashlib.sha1(f"{self.group}|{self.sender}|{norm_text(self.text)}".encode("utf-8")).hexdigest()
 
 def norm_text(t):
     return re.sub(r"[\s，,。.：:；;！!？?、\"\'“”‘’()（）\[\]【】]+", "", t or "")
@@ -208,19 +208,50 @@ class SeenStore:
 
     def __contains__(self, key): return key in self._set
 
+    @staticmethod
+    def _text_entry(item):
+        if isinstance(item, dict):
+            return str(item.get("group") or ""), str(item.get("text") or "")
+        return "", str(item or "")
+
     def is_dup(self, msg):
         if msg.key in self._set: return True
         if len(norm_text(msg.text)) < 8: return False
-        return any(similarity(msg.text, t) >= self.threshold for t in self.texts[-self.recent:])
+        for item in self.texts[-self.recent:]:
+            group, text = self._text_entry(item)
+            if group and group != msg.group:
+                continue
+            if similarity(msg.text, text) >= self.threshold:
+                return True
+        return False
 
     def add_msg(self, msg):
-        self.add(msg.key, msg.text if len(norm_text(msg.text)) >= 8 else None)
+        self.add(msg.key, msg.text if len(norm_text(msg.text)) >= 8 else None, group=msg.group)
 
-    def add(self, key, text=None):
+    def add(self, key, text=None, group=""):
         if key not in self._set: self.keys.append(key)
-        if text: self.texts.append(norm_text(text)[:500])
+        if text:
+            self.texts.append({"group": group or "", "text": norm_text(text)[:500]})
         self.keys, self.texts = self.keys[-self.limit:], self.texts[-self.recent:]
         self._set = set(self.keys)
         if self.path:
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump({"keys": self.keys, "texts": self.texts}, f, ensure_ascii=False)
+            payload = json.dumps({"keys": self.keys, "texts": self.texts}, ensure_ascii=False)
+            folder = os.path.dirname(self.path)
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+            tmp = self.path + ".tmp"
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    fd = None
+                    f.write(payload)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, self.path)
+            finally:
+                if fd is not None:
+                    try: os.close(fd)
+                    except OSError: pass
+                if os.path.exists(tmp):
+                    try: os.remove(tmp)
+                    except OSError: pass

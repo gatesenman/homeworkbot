@@ -51,3 +51,43 @@ class HomeworkKeywordTests(unittest.TestCase):
     def test_real_keyword_still_detects_homework(self):
         self.assertTrue(is_homework("今天数学作业：练习册P3", ["作业"]))
         self.assertFalse(is_homework("好", ["作业"]))
+
+
+import json, os, tempfile
+from pathlib import Path
+from homeworkbot.parser import SeenStore  # noqa: E402
+
+
+class SeenStoreTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self._tmp.name, "seen.json")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_same_text_in_two_groups_is_not_one_event(self):
+        a = msg(group="1001", message_id="", text="今天数学作业：练习册P3", sender="王老师")
+        b = msg(group="1002", message_id="", text="今天数学作业：练习册P3", sender="王老师")
+        self.assertNotEqual(a.key, b.key)
+        store = SeenStore(self.path)
+        store.add_msg(a)
+        self.assertTrue(store.is_dup(a))
+        self.assertFalse(store.is_dup(b))
+
+    def test_message_id_key_still_dedups_in_the_same_group(self):
+        a = msg(group="1001", message_id="99")
+        store = SeenStore(self.path)
+        store.add_msg(a)
+        self.assertTrue(SeenStore(self.path).is_dup(msg(group="1001", message_id="99", text="other")))
+
+    def test_save_is_atomic_and_does_not_leave_tmp(self):
+        store = SeenStore(self.path)
+        store.add_msg(msg(message_id="1", text="今天数学作业：练习册P3"))
+        self.assertFalse(os.path.exists(self.path + ".tmp"))
+        leftover = self.path + ".tmp"
+        Path(leftover).write_text("PARTIAL", encoding="utf-8")
+        store.add_msg(msg(message_id="2", text="今天语文作业：背诵课文"))
+        self.assertFalse(os.path.exists(leftover))
+        data = json.loads(Path(self.path).read_text(encoding="utf-8"))
+        self.assertEqual(len(data["keys"]), 2)

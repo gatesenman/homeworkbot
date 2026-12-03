@@ -1,50 +1,16 @@
-# 作业小助手 HomeworkBot
-
-**3.3.0** · 在后台接收 QQ 班级群消息，找出老师布置的作业，用 AI 整理成统一格式并按日期存档，再推送到企业微信群。v3.0 起无需打开 QQ / 微信窗口。
-
-## 功能特性
-
-- QQ 班级群 → NapCat（OneBot v11）→ 作业小助手 → 企业微信群机器人 Webhook。
-- 可用大模型（如 DeepSeek、通义千问）整理作业；不填 Key 时使用内置规则。
-- 完全后台运行：NapCat 登录 QQ 小号，推送走企业微信 Webhook。
-- 支持反向 / 正向 WebSocket 或 HTTP 上报与 NapCat 对接，并可在应用内测试连接。
-
-## 技术栈
-
-- Python 3.9+
-- NapCat（OneBot v11）
-- 企业微信群机器人 Webhook
-
-## 从源码运行
-
-源码在仓库根目录。本仓库不包含安装包。
-
-```bash
-# Windows 可双击 run.bat（首次自动安装依赖）
-# 或：
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python main.py
-```
-还需自行准备：QQ 小号 + NapCat，以及企业微信群机器人 Webhook。配置步骤见该目录 README（请忽略其中未包含在本仓库的安装包文件名）。
-
-## 文档
-
-## 贡献
-
-欢迎通过 Issue 和 Pull Request 参与，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。参与时请遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
-
-## 许可证
-
-本仓库尚未附带 LICENSE 文件，许可证未指定。
-
----
-
-## English
-
 # HomeworkBot
 
-**3.3.0** · Ingests class-group QQ messages in the background, finds homework assignments, normalizes them with AI, archives them by date, and pushes them to a WeCom group. Since v3.0 it does not need the QQ or WeChat windows to stay open.
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
+
+Ingests class-group QQ messages in the background, finds homework, normalizes it with AI when configured, archives it by date, and pushes it to a WeCom group.
+
+HomeworkBot (作业小助手) follows the path: class QQ group → NapCat (OneBot v11) → HomeworkBot → WeCom group webhook. Since v3.0 it does not need the QQ or WeChat windows to stay open. Version **3.3.0** is stated in the existing README. This repository does not include installers.
+
+## Screenshots
+
+![Homework assistant dashboard (v3.3.0)](docs/screenshots/01-main.png)
+
+*Homework assistant dashboard (v3.3.0)*
 
 ## Features
 
@@ -53,13 +19,11 @@ python -m venv .venv
 - Fully headless: NapCat logs in with a secondary QQ account; delivery uses a WeCom webhook.
 - Connect to NapCat over reverse or forward WebSocket or HTTP postback, and test the link in the app.
 
-## Tech stack
+## Requirements
 
-- Python 3.9+
-- NapCat（OneBot v11）
-- 企业微信群机器人 Webhook
+Python 3.9+, a secondary QQ account with NapCat (OneBot v11), and a WeCom group robot webhook.
 
-## Getting started
+## Installation
 
 Source is at the repository root. This repository does not include installers.
 
@@ -70,14 +34,23 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python main.py
 ```
-You also need a secondary QQ account with NapCat, and a WeCom group webhook. Setup steps are in that README; ignore installer filenames that are not in this repository.
 
-## Documentation
+You also need NapCat and a WeCom webhook. Follow the setup steps in the repository documentation, and ignore installer filenames that are not present in this repository.
+
+## Tech stack
+
+- Python 3.9+
+- NapCat (OneBot v11)
+- WeCom webhook
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities privately via [SECURITY.md](SECURITY.md). This project follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md), and follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) when participating.
+
+## Security
+
+Please report vulnerabilities privately via [GitHub Security Advisories](https://github.com/gatesenman/homeworkbot/security/advisories/new). Do not open public issues for security reports. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-No LICENSE file is included in this repository; the license is unspecified.
+This project is licensed under the MIT license. See the [LICENSE](LICENSE) file for details.

@@ -12,6 +12,10 @@ HomeworkBot(作业小助手)은 다음 경로를 따릅니다: 수업 QQ 그룹 
 
 *숙제 도우미 대시보드 (v3.3.0)*
 
+![기업 위챗 푸시 설정: Webhook, 메시지 형식 및 템플릿](docs/screenshots/02-wecom-push.png)
+
+*기업 위챗 푸시 설정: Webhook, 메시지 형식 및 템플릿*
+
 ## 기능
 
 - 흐름: 학급 QQ 그룹 → NapCat(OneBot v11) → HomeworkBot → 기업 위챗 그룹 웹훅.

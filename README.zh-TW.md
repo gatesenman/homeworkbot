@@ -12,6 +12,10 @@
 
 *作業小助手儀錶盤（v3.3.0）*
 
+![企業微信推送設定：Webhook、訊息格式與訊息模板](docs/screenshots/02-wecom-push.png)
+
+*企業微信推送設定：Webhook、訊息格式與訊息模板*
+
 ## 功能特色
 
 - 流程：班級 QQ 羣 → NapCat（OneBot v11）→ HomeworkBot → 企業微信羣 Webhook。

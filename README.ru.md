@@ -12,6 +12,10 @@ HomeworkBot (作业小助手) следует пути: QQ-группа клас�
 
 *Панель помощника по домашним заданиям (v3.3.0)*
 
+![Настройки рассылки Enterprise WeChat: webhook, формат сообщения и шаблон](docs/screenshots/02-wecom-push.png)
+
+*Настройки рассылки Enterprise WeChat: webhook, формат сообщения и шаблон*
+
 ## Возможности
 
 - Цепочка: классная группа QQ → NapCat (OneBot v11) → HomeworkBot → вебхук группы WeCom.

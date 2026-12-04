@@ -16,6 +16,10 @@ HomeworkBot (作业小助手) sigue la ruta: grupo QQ de la clase → NapCat (On
 
 *Ajustes de envío de WeChat empresarial: webhook, formato de mensaje y plantilla*
 
+![Ajustes de IA: endpoint compatible con DeepSeek, prompt y prueba](docs/screenshots/03-ai-settings.png)
+
+*Ajustes de IA: endpoint compatible con DeepSeek, prompt y prueba*
+
 ## Funciones
 
 - Flujo: grupo de clase de QQ → NapCat (OneBot v11) → HomeworkBot → webhook del grupo de WeCom.

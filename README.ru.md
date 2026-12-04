@@ -16,6 +16,10 @@ HomeworkBot (作业小助手) следует пути: QQ-группа клас�
 
 *Настройки рассылки Enterprise WeChat: webhook, формат сообщения и шаблон*
 
+![Настройки ИИ: совместимый с DeepSeek endpoint, промпт и проверка](docs/screenshots/03-ai-settings.png)
+
+*Настройки ИИ: совместимый с DeepSeek endpoint, промпт и проверка*
+
 ## Возможности
 
 - Цепочка: классная группа QQ → NapCat (OneBot v11) → HomeworkBot → вебхук группы WeCom.

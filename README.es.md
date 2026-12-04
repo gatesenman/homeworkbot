@@ -12,6 +12,10 @@ HomeworkBot (作业小助手) sigue la ruta: grupo QQ de la clase → NapCat (On
 
 *Panel del asistente de deberes (v3.3.0)*
 
+![Ajustes de envío de WeChat empresarial: webhook, formato de mensaje y plantilla](docs/screenshots/02-wecom-push.png)
+
+*Ajustes de envío de WeChat empresarial: webhook, formato de mensaje y plantilla*
+
 ## Funciones
 
 - Flujo: grupo de clase de QQ → NapCat (OneBot v11) → HomeworkBot → webhook del grupo de WeCom.

@@ -12,6 +12,10 @@ HomeworkBot（作业小助手）は次の経路に従います：授業の QQ �
 
 *宿題アシスタントのダッシュボード（v3.3.0）*
 
+![企業微信プッシュ設定：Webhook、メッセージ形式、テンプレート](docs/screenshots/02-wecom-push.png)
+
+*企業微信プッシュ設定：Webhook、メッセージ形式、テンプレート*
+
 ## 機能
 
 - 流れ：クラス QQ グループ → NapCat（OneBot v11）→ HomeworkBot → 企業微信グループの Webhook。

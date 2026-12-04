@@ -16,6 +16,10 @@
 
 *企業微信推送設定：Webhook、訊息格式與訊息模板*
 
+![AI 設定：相容 DeepSeek 的接口、提示詞與測試](docs/screenshots/03-ai-settings.png)
+
+*AI 設定：相容 DeepSeek 的接口、提示詞與測試*
+
 ## 功能特色
 
 - 流程：班級 QQ 羣 → NapCat（OneBot v11）→ HomeworkBot → 企業微信羣 Webhook。
